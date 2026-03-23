@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  name                String?
+  hashedPassword      String
+  emailVerified       Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  bids                Bid[]
+  config              Config?
+  resetTokens         PasswordResetToken[]
+  verificationTokens  EmailVerificationToken[]
+}
+
+model Config {
+  id                    String @id @default(cuid())
+  connectsPerStandard   Int    @default(25)
+  connectsPerBoosted    Int    @default(40)
+  monthlyConnectBudget  Int    @default(1330)
+  monthlyConnectCost    Float  @default(200)
+  costPerConnect        Float  @default(0.15)
+  userId                String @unique
+  user                  User   @relation(fields: [userId], references: [id])
+}
+
+model Bid {
+  id                String    @id @default(cuid())
+  dateSent          DateTime
+  jobTitle          String
+  jobUrl            String?
+  clientName        String?
+  clientCountry     String?
+  serviceType       String
+  clientBudget      Float?
+  myBid             Float?
+  jobType           String    @default("Fixed")
+  bidType           String    @default("Standard")
+  connectsUsed      Int?
+  connectCost       Float?
+  proposalsWhenBid  Int?
+  totalProposals24h Int?
+  unopened24h       Int?
+  opened24h         Int?
+  shortlisted24h    Int?
+  messaged24h       Int?
+  status            String    @default("Sent")
+  clientMessaged    Boolean   @default(false)
+  messageDate       DateTime?
+  followUpNeeded    Boolean   @default(false)
+  followUpDone      Boolean   @default(false)
+  followUpDate      DateTime?
+  hiredDate         DateTime?
+  finalContract     Float?
+  daysToHire        Int?
+  coverLetter       String?
+  screeningAnswers  String?
+  notes             String?
+  userId            String
+  user              User      @relation(fields: [userId], references: [id])
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([dateSent])
+  @@index([status])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
